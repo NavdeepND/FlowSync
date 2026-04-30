@@ -1,45 +1,35 @@
-/**
- * Sample React Native App
- * https://github.com/facebook/react-native
- *
- * @format
- */
+import React from 'react';
+import AppNavigator from './src/navigation/AppNavigator';
+import { GoogleSignin } from '@react-native-google-signin/google-signin';
+import { AuthProvider } from './src/context/AuthContext';
+import { SafeAreaProvider } from 'react-native-safe-area-context';
+import Config from 'react-native-config';
 
-import { NewAppScreen } from '@react-native/new-app-screen';
-import { StatusBar, StyleSheet, useColorScheme, View } from 'react-native';
-import {
-  SafeAreaProvider,
-  useSafeAreaInsets,
-} from 'react-native-safe-area-context';
+if (!Config.WEB_CLIENT_ID) {
+  throw new Error('WEB_CLIENT_ID is missing in .env');
+}
 
-function App() {
-  const isDarkMode = useColorScheme() === 'dark';
+if (!Config.DRIVE_SCOPE || !Config.CALENDAR_SCOPE) {
+  throw new Error('Scopes are missing in .env');
+}
 
+GoogleSignin.configure({
+  webClientId: Config.WEB_CLIENT_ID, // from Google Cloud Console
+  scopes: [
+    Config.DRIVE_SCOPE || '',
+    Config.CALENDAR_SCOPE || '',
+  ],
+  offlineAccess: true,
+});
+
+const App = () => {
   return (
     <SafeAreaProvider>
-      <StatusBar barStyle={isDarkMode ? 'light-content' : 'dark-content'} />
-      <AppContent />
+      <AuthProvider>
+        <AppNavigator />
+      </AuthProvider>
     </SafeAreaProvider>
   );
-}
-
-function AppContent() {
-  const safeAreaInsets = useSafeAreaInsets();
-
-  return (
-    <View style={styles.container}>
-      <NewAppScreen
-        templateFileName="App.tsx"
-        safeAreaInsets={safeAreaInsets}
-      />
-    </View>
-  );
-}
-
-const styles = StyleSheet.create({
-  container: {
-    flex: 1,
-  },
-});
+};
 
 export default App;
